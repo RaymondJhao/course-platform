@@ -1,18 +1,21 @@
-import axios from "axios";
-const API_URL = "http://localhost:8080/api/user";
+import api, { clearStoredUser, readStoredUser, USER_STORAGE_KEY } from "./api";
+
+const AUTH_PATH = "/api/user";
 
 class AuthService {
   login(email, password) {
-    return axios.post(API_URL + "/login", {
+    return api.post(AUTH_PATH + "/login", {
       email,
       password,
     });
   }
+
   logout() {
-    localStorage.removeItem("user");
+    clearStoredUser();
   }
+
   register(username, email, password, role) {
-    return axios.post(API_URL + "/register", {
+    return api.post(AUTH_PATH + "/register", {
       username,
       email,
       password,
@@ -20,8 +23,22 @@ class AuthService {
     });
   }
 
+  /**
+   * 向後端確認目前的 token 還有效。
+   *
+   * 只讀 localStorage 判斷登入狀態是不夠的：token 過期、或伺服器重啟換過密鑰
+   * 之後，那份資料還在，畫面卻已經名不符實。
+   */
+  me() {
+    return api.get(AUTH_PATH + "/me");
+  }
+
   getCurrentUser() {
-    return JSON.parse(localStorage.getItem("user"));
+    return readStoredUser();
+  }
+
+  saveCurrentUser(data) {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(data));
   }
 }
 
