@@ -36,12 +36,16 @@ const LoginComponent = ({ currentUser, setCurrentUser }) => {
   const handleLogin = async () => {
     try {
       let response = await AuthService.login(email, password);
-      localStorage.setItem("user", JSON.stringify(response.data));
+      AuthService.saveCurrentUser(response.data);
       window.alert("登入成功，您將被導向個人資料頁面");
       setCurrentUser(AuthService.getCurrentUser());
       navigate("/profile");
     } catch (e) {
-      setMessage(e.response.data);
+      // 後端沒開或網路斷線時沒有 e.response，直接取 .data 會再拋一次錯，
+      // 使用者只會看到什麼都沒發生。
+      setMessage(
+        e.response?.data || "無法連線到伺服器，請確認後端是否已啟動。"
+      );
     }
   };
 
