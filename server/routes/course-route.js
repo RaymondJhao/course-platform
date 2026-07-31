@@ -121,7 +121,7 @@ router.post("/enroll/:_id", async (req, res) => {
 });
 
 // 更改課程
-router.patch("/_id", async (req, res) => {
+router.patch("/:_id", async (req, res) => {
   // 驗證數據符合規範
   let { error } = courseValation(req.body);
   if (error) return res.status(400).send(error.details[0].message);
