@@ -1,6 +1,6 @@
-# MERN 線上課程平台
+# course-platform — MERN 線上課程平台
 
-一個以線上課程為主題的全端練習專案：學生可以瀏覽、搜尋、註冊課程；講師可以發布課程。
+一個以線上課程為主題的全端練習專案：學生可以瀏覽、搜尋、註冊課程；講師可以發布課程。後端針對「課程」這個核心資源實作了完整的 CRUD API（新增、查詢、更新、刪除），並搭配 JWT 身分驗證與角色權限控管（學生／講師）——目前前端只做了新增與查詢的操作介面，編輯／刪除課程的畫面還沒補上（詳見文末限制列表），但 API 本身已經可以直接呼叫測試。
 
 **這是一個課程作業專案。** 原始骨架來自線上課程教材，本篇 README 記錄的是我在骨架之上實際修復與強化過的部分——包含當時就會直接壞掉的錯誤、明顯的安全漏洞，以及讓專案能被部署到雲端所做的調整。修復過程與 commit 紀錄可在 git log 中查到，採用 [Conventional Commits](https://www.conventionalcommits.org/) 格式。
 
@@ -25,7 +25,26 @@
 - **資料庫**：MongoDB（Mongoose ODM）
 - **驗證**：bcrypt 密碼雜湊、Joi 輸入驗證
 
+## API 概覽：課程資源的 CRUD
+
+課程（course）是這個系統的核心資源，四種操作都有對應的權限控管——只有課程的講師本人能編輯或刪除該課程，其他人即使登入也不行。完整路由定義在 `server/routes/course-route.js`。
+
+| CRUD | 方法 | 路徑 | 說明 |
+|---|---|---|---|
+| Create | `POST` | `/api/courses` | 講師發布新課程 |
+| Read | `GET` | `/api/courses` | 取得所有已發布課程 |
+| Read | `GET` | `/api/courses/:_id` | 取得單一課程 |
+| Read | `GET` | `/api/courses/findByName/:name` | 依名稱模糊搜尋（不分大小寫） |
+| Read | `GET` | `/api/courses/instructor/:_instructor_id` | 取得某講師發布的課程 |
+| Read | `GET` | `/api/courses/student/:_student_id` | 取得某學生已選修的課程 |
+| Update | `PATCH` | `/api/courses/:_id` | 講師編輯自己的課程（限本人） |
+| Delete | `DELETE` | `/api/courses/:_id` | 講師刪除自己的課程（限本人） |
+
+另外還有兩組非 CRUD 但同樣重要的端點：`POST /api/courses/enroll/:_id`（學生選修課程，寫入多對多關聯）與 `POST /api/user/register`、`POST /api/user/login`、`GET /api/user/me`（帳號註冊、登入、session 驗證）。除了 `/register`、`/login` 外，其餘課程與使用者端點都需要在請求標頭帶上 JWT token（`passport-jwt` 驗證）。
+
 ## 本機啟動
+
+以下是最快能跑起來的步驟；更完整的環境變數說明、API 細節、畫面結構分別在 [server/README.md](./server/README.md) 與 [client/README.md](./client/README.md)。
 
 ### 1. 後端
 
@@ -114,5 +133,5 @@ npm start
 
 - 沒有自動化測試（unit / e2e）
 - 沒有分頁機制，課程數量大時前端會一次載入全部資料
-- 講師端沒有編輯或下架課程的功能，只能新增
+- 前端沒有編輯或刪除課程的操作介面，只能新增（後端 API 已支援，見上方 CRUD 表格）
 - 忘記密碼、修改個人資料等帳號管理功能尚未實作

@@ -1,5 +1,5 @@
 {
-  "name": "project9.1",
+  "name": "course-platform-server",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
@@ -9,7 +9,7 @@
   },
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "MERN 線上課程平台的後端 API：課程資源的完整 CRUD、JWT 身分驗證、學生選課。",
   "dependencies": {
     "bcrypt": "^5.1.1",
     "cors": "^2.8.5",

@@ -1,7 +1,8 @@
 {
-  "name": "client",
+  "name": "course-platform-client",
   "version": "0.1.0",
   "private": true,
+  "description": "MERN 線上課程平台的前端：學生選課、講師課程管理。",
   "dependencies": {
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
