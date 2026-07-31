@@ -35,9 +35,25 @@ class CourseService {
     return api.get(COURSE_PATH + "/findByName/" + encodeURIComponent(name));
   }
 
+  // 用課程id取得單一課程（編輯頁載入表單初始值用）
+  getOne(_id) {
+    return api.get(COURSE_PATH + "/" + _id);
+  }
+
   // 學生註冊課程
   enroll(_id) {
     return api.post(COURSE_PATH + "/enroll/" + _id, {});
+  }
+
+  // 講師編輯自己的課程。後端會再次確認登入者是否為該課程講師本人，
+  // 這裡的檢查只是讓畫面提早給出提示，不能取代後端驗證。
+  update(_id, { title, description, price }) {
+    return api.patch(COURSE_PATH + "/" + _id, { title, description, price });
+  }
+
+  // 講師刪除自己的課程
+  remove(_id) {
+    return api.delete(COURSE_PATH + "/" + _id);
   }
 }
 

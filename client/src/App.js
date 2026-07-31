@@ -10,6 +10,7 @@ import AuthService from "./services/auth.service";
 import CourseComponent from "./components/course-component";
 import PostCourseComponent from "./components/postCourse-component";
 import EnrollComponent from "./components/enroll-component";
+import EditCourseComponent from "./components/editCourse-component";
 
 /**
  * 路由與登入狀態。
@@ -104,6 +105,15 @@ function AppRoutes() {
             path="enroll"
             element={
               <EnrollComponent
+                currentUser={currentUser}
+                setCurrentUser={setCurrentUser}
+              />
+            }
+          />
+          <Route
+            path="editCourse/:id"
+            element={
+              <EditCourseComponent
                 currentUser={currentUser}
                 setCurrentUser={setCurrentUser}
               />

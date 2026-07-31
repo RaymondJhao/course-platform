@@ -34,6 +34,7 @@ npm start
 | `course-component` | `/course` | 登入後的課程總覽（依身分顯示不同內容） |
 | `enroll-component` | `/enroll` | 學生選課頁，進頁即列出所有已發布課程，可搜尋 |
 | `postCourse-component` | `/postCourse` | 講師發布新課程 |
+| `editCourse-component` | `/editCourse/:id` | 講師編輯或刪除自己的課程，前端會先比對登入者與課程講師是否同一人 |
 | `profile-component` | `/profile` | 個人資訊 |
 | `nav-component` / `Layout` | — | 導覽列與頁面外框 |
 

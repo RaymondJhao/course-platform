@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import CourseService from "../services/course.service";
 
 const CourseComponent = ({ currentUser, setCurrentUser }) => {
@@ -7,8 +7,29 @@ const CourseComponent = ({ currentUser, setCurrentUser }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [message, setMessage] = useState("");
   const navigate = useNavigate();
+  const isInstructor = currentUser && currentUser.user.role === "instructor";
+
   const handleTakeToLogin = () => {
     navigate("/login");
+  };
+
+  /**
+   * 刪除成功後直接把該筆課程從畫面上的清單移除，不必重新打一次列表 API。
+   * 資料已經在手上，沒有理由讓使用者多等一趟網路來回。
+   */
+  const handleDelete = (courseId, courseTitle) => {
+    if (!window.confirm(`確定要刪除「${courseTitle}」嗎？此操作無法復原。`)) {
+      return;
+    }
+
+    CourseService.remove(courseId)
+      .then(() => {
+        setCourseData((prev) => prev.filter((c) => c._id !== courseId));
+      })
+      .catch((err) => {
+        console.log(err);
+        setMessage(err.response?.data || "刪除課程失敗，請稍後再試。");
+      });
   };
 
   useEffect(() => {
@@ -103,6 +124,24 @@ const CourseComponent = ({ currentUser, setCurrentUser }) => {
                   <p style={{ margin: "0.5rem 0rem" }}>
                     課程價格: {course.price}
                   </p>
+
+                  {isInstructor && (
+                    <div className="d-flex gap-2">
+                      <Link
+                        to={`/editCourse/${course._id}`}
+                        className="btn btn-outline-primary btn-sm"
+                      >
+                        編輯
+                      </Link>
+                      <button
+                        type="button"
+                        className="btn btn-outline-danger btn-sm"
+                        onClick={() => handleDelete(course._id, course.title)}
+                      >
+                        刪除
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             );
