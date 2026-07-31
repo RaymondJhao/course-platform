@@ -24,7 +24,7 @@ const RegisterComponent = () => {
   };
 
   const handleRegister = () => {
-    AuthService.regiseter(username, email, password, role)
+    AuthService.register(username, email, password, role)
       .then((response) => {
         console.log(response.data);
         window.alert("註冊成功，您將被導向登入頁面");
@@ -33,8 +33,9 @@ const RegisterComponent = () => {
       .catch((e) => {
         setMessage(e.response.data);
       });
+  };
 
-    return (
+  return (
       <div style={{ padding: "3rem" }} className="col-md-12">
         <div>
           {message && <div className="alert alert-danger">{message}</div>}
@@ -85,8 +86,7 @@ const RegisterComponent = () => {
           </button>
         </div>
       </div>
-    );
-  };
+  );
 };
 
 export default RegisterComponent;
