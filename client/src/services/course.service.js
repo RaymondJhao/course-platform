@@ -25,6 +25,11 @@ class CourseService {
     return api.get(COURSE_PATH + "/instructor/" + _id);
   }
 
+  // 取得系統中所有已發布的課程
+  getAll() {
+    return api.get(COURSE_PATH);
+  }
+
   // 用課程名稱搜尋課程（後端為不分大小寫的部分比對）
   getCourseByName(name) {
     return api.get(COURSE_PATH + "/findByName/" + encodeURIComponent(name));
