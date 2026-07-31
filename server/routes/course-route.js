@@ -1,4 +1,5 @@
 const router = require("express").Router();
+const mongoose = require("mongoose");
 const Course = require("../models").course;
 const courseValation = require("../validation").courseValidation;
 
@@ -109,15 +110,44 @@ router.post("/", async (req, res) => {
 // 讓學生透過id註冊新課程
 router.post("/enroll/:_id", async (req, res) => {
   let { _id } = req.params;
+
+  // 發布課程有擋講師身分，註冊課程卻沒有擋，講師也能把自己加進學生名單。
+  if (!req.user.isStudent()) {
+    return res.status(403).send("只有學生才能註冊課程。");
+  }
+
+  // 格式不合法的 id 會讓 Mongoose 拋 CastError 變成 500，
+  // 但這其實是使用者給了錯的東西，該回 404。
+  if (!mongoose.isValidObjectId(_id)) {
+    return res.status(404).send("找不到課程，無法註冊。");
+  }
+
   try {
     let course = await Course.findOne({ _id }).exec();
-    course.students.push(req.user._id);
+
+    // 原本沒有這個檢查，課程不存在時 course 是 null，
+    // 下一行的 course.students 直接 TypeError 變成 500。
+    if (!course) {
+      return res.status(404).send("找不到課程，無法註冊。");
+    }
+
+    // students 存的是字串，req.user._id 是 ObjectId，比對前要先轉型。
+    // 沒有這道檢查的話，同一個學生可以重複按、把自己塞進名單無限多次，
+    // 課程的學生人數也會跟著灌水。
+    const studentId = req.user._id.toString();
+    if (course.students.includes(studentId)) {
+      return res.status(409).send("你已經註冊過這門課程了。");
+    }
+
+    course.students.push(studentId);
     await course.save();
-    res.send({
+    return res.send({
       message: "已經成功註冊課程。",
     });
   } catch (e) {
-    return res.status(500).send("無法註冊課程，請稍後再試。" + e);
+    // 不要把原始錯誤字串接給前端，那會洩漏資料庫結構與內部路徑。
+    console.log(e);
+    return res.status(500).send("無法註冊課程，請稍後再試。");
   }
 });
 
