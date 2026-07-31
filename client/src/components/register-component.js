@@ -31,7 +31,9 @@ const RegisterComponent = () => {
         navigate("/login");
       })
       .catch((e) => {
-        setMessage(e.response.data);
+        setMessage(
+          e.response?.data || "無法連線到伺服器，請確認後端是否已啟動。"
+        );
       });
   };
 

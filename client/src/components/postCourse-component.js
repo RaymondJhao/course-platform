@@ -29,7 +29,9 @@ const PostCourseComponent = (props) => {
       })
       .catch((error) => {
         console.log(error.response);
-        setMessage(error.response.data);
+        setMessage(
+          error.response?.data || "無法連線到伺服器，請確認後端是否已啟動。"
+        );
       });
   };
 
