@@ -1,0 +1,24 @@
+# 相依套件
+node_modules/
+
+# 建置產物
+build/
+dist/
+
+# 環境變數：一定要在第一次 commit 之前就擋掉。
+# 密鑰一旦進了 git 歷史，之後就算刪檔也還留在紀錄裡，只能靠重寫歷史或換金鑰處理。
+.env
+.env.local
+*.env
+!.env.example
+
+# 記錄檔與編輯器設定
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 測試覆蓋率
+coverage/
