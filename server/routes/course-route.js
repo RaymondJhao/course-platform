@@ -26,9 +26,8 @@ router.get("/instructor/:_instructor_id", async (req, res) => {
     let courseFound = await Course.find({ instructor: _instructor_id })
       .populate("instructor", ["username", "email"])
       .exec();
-    if (courseFound.length === 0) {
-      return res.status(404).send("找不到任何課程。");
-    }
+    // 沒有課程是正常結果，不是錯誤。回 404 會讓前端的 axios 拋例外，
+    // 頁面因此走進錯誤分支而不是顯示「還沒有課程」。
     return res.send(courseFound);
   } catch (e) {
     return res.status(500).send(e);
@@ -42,9 +41,6 @@ router.get("/student/:_student_id", async (req, res) => {
     let courseFound = await Course.find({ students: _student_id })
       .populate("instructor", ["username", "email"])
       .exec();
-    if (courseFound.length === 0) {
-      return res.status(404).send("找不到任何課程。");
-    }
     return res.send(courseFound);
   } catch (e) {
     return res.status(500).send(e);
@@ -55,7 +51,12 @@ router.get("/student/:_student_id", async (req, res) => {
 router.get("/findByName/:name", async (req, res) => {
   let { name } = req.params;
   try {
-    let courseFound = await Course.find({ title: name })
+    // 原本是完全比對，使用者得一字不差打出課程全名才找得到，
+    // 少一個字就回空陣列——實際使用時看起來就跟搜尋壞掉一樣。
+    // 改成不分大小寫的部分比對，並跳脫特殊字元，避免使用者輸入的
+    // 正規表達式符號改變查詢語意。
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    let courseFound = await Course.find({ title: { $regex: escaped, $options: "i" } })
       .populate("instructor", ["username", "email"])
       .exec();
     return res.send(courseFound);
