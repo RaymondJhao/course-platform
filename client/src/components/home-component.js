@@ -44,7 +44,7 @@ const HomeComponent = () => {
         </div>
 
         <footer className="pt-3 mt-4 text-muted border-top">
-          &copy; 2025 Wilson Ren
+          &copy; 2026 Raymond Jhao
         </footer>
       </div>
     </main>
