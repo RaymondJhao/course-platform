@@ -3,6 +3,13 @@ const registerValidation = require("../validation").registerValidation;
 const loginValidation = require("../validation").loginValidation;
 const User = require("../models").user;
 const jwt = require("jsonwebtoken");
+const passport = require("passport");
+
+// token 有效期限。
+// 不設定的話簽出來的 token 永久有效，一旦外流就沒有任何自動失效機制，
+// 使用者也無從撤銷。一天對這種規模的應用是合理的折衷：
+// 夠長不會一直被登出，夠短讓外流的損害有邊界。
+const TOKEN_EXPIRES_IN = "1d";
 
 router.use((req, res, next) => {
   console.log("正在接收一個跟auth有關的請求");
@@ -29,7 +36,7 @@ router.post("/register", async (req, res) => {
     let savedUser = await newUser.save();
     return res.send({
       msg: "使用者成功儲存。",
-      savedUser,
+      savedUser: savedUser.toPublicJSON(),
     });
   } catch (e) {
     console.log(e);
@@ -54,16 +61,35 @@ router.post("/login", async (req, res) => {
     if (isMatch) {
       // 製作json web token
       const tokenOject = { _id: foundUser._id, email: foundUser.email };
-      const token = jwt.sign(tokenOject, process.env.PASSPORT_SECRET);
+      const token = jwt.sign(tokenOject, process.env.PASSPORT_SECRET, {
+        expiresIn: TOKEN_EXPIRES_IN,
+      });
       return res.send({
         msg: "成功登入",
         token: "JWT " + token,
-        user: foundUser,
+        user: foundUser.toPublicJSON(),
       });
     } else {
       return res.status(401).send("密碼錯誤");
     }
   });
 });
+
+/**
+ * 確認目前的 token 還有效。
+ *
+ * 前端原本只看 localStorage 有沒有東西就當作已登入，token 過期或被撤銷
+ * 之後畫面照樣顯示登入狀態，使用者一路點下去每個請求都 401，
+ * 卻沒有任何地方告訴他該重新登入。
+ *
+ * 有了這個端點，前端啟動時打一次就能確認 session 是不是真的還活著。
+ */
+router.get(
+  "/me",
+  passport.authenticate("jwt", { session: false }),
+  (req, res) => {
+    return res.send({ user: req.user.toPublicJSON() });
+  }
+);
 
 module.exports = router;
