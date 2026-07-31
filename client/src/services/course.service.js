@@ -21,7 +21,7 @@ class CourseService {
   }
 
   // 使用學生id來尋找學生所註冊的課程
-  getErolledCourses(_id) {
+  getEnrolledCourses(_id) {
     let token;
     if (localStorage.getItem("user")) {
       token = JSON.parse(localStorage.getItem("user")).token;
@@ -61,7 +61,7 @@ class CourseService {
       token = "";
     }
 
-    return axios.get(API_URL + "/findNyName/" + name, {
+    return axios.get(API_URL + "/findByName/" + name, {
       headers: {
         Authorization: token,
       },
